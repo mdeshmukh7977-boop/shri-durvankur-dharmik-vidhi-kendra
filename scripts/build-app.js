@@ -34,7 +34,8 @@ const filesToCopy = [
   'index.html',
   'style.css',
   'script.js',
-  'google634a7c63c3842253.html'
+  'google634a7c63c3842253.html',
+  'sitemap.xml'
 ];
 filesToCopy.forEach((file) => {
   const srcPath = path.join(rootDir, file);
