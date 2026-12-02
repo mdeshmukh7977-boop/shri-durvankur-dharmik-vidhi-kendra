@@ -29,13 +29,19 @@ if (fs.existsSync(wwwDir)) {
 }
 fs.mkdirSync(wwwDir, { recursive: true });
 
-// Copy root files
+// Copy or hard-link root files so edits stay synced
 const filesToCopy = ['index.html', 'style.css', 'script.js'];
 filesToCopy.forEach((file) => {
   const srcPath = path.join(rootDir, file);
+  const destPath = path.join(wwwDir, file);
   if (fs.existsSync(srcPath)) {
-    fs.copyFileSync(srcPath, path.join(wwwDir, file));
-    console.log(`Copied ${file} -> www/${file}`);
+    try {
+      fs.linkSync(srcPath, destPath);
+      console.log(`Linked ${file} <-> www/${file}`);
+    } catch {
+      fs.copyFileSync(srcPath, destPath);
+      console.log(`Copied ${file} -> www/${file}`);
+    }
   }
 });
 
