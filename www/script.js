@@ -133,7 +133,34 @@ document.getElementById('scrollTop')?.addEventListener('click', () => {
 let pageHistory = ['home'];
 let browserHistoryDepth = 0;
 let lightboxHistoryPushed = false;
+let googleExitGuardInstalled = false;
 const basePageUrl = window.location.pathname + window.location.search;
+const hasExternalHistoryBack = Boolean(
+  document.referrer &&
+  !document.referrer.startsWith(window.location.origin) &&
+  window.history.length > 1
+);
+
+function ensureGoogleExitGuard() {
+  if (
+    googleExitGuardInstalled ||
+    hasExternalHistoryBack ||
+    isNativeCapacitorApp() ||
+    browserHistoryDepth !== 0 ||
+    !window.history ||
+    !window.history.pushState
+  ) {
+    return;
+  }
+  googleExitGuardInstalled = true;
+  const activePage = getActivePageId();
+  window.history.replaceState({ page: 'exit-to-google', depth: -1 }, '', window.location.href);
+  window.history.pushState(
+    { page: activePage, depth: 0 },
+    '',
+    activePage === 'home' ? basePageUrl : `${basePageUrl}#${activePage}`
+  );
+}
 
 function isNativeCapacitorApp() {
   if (!window.Capacitor) return false;
@@ -185,6 +212,7 @@ function showPage(targetId, addToHistory = true) {
         pageHistory.push(targetId);
       }
       if (!isNativeCapacitorApp() && window.history && window.history.pushState) {
+        ensureGoogleExitGuard();
         browserHistoryDepth += 1;
         window.history.pushState(
           { page: targetId, depth: browserHistoryDepth },
@@ -1920,6 +1948,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (initialPage !== 'home') {
       showPage(initialPage, false);
     }
+
+    // Arm Google exit guard on first user interaction when no external history exists
+    if (!hasExternalHistoryBack) {
+      const armGuard = () => ensureGoogleExitGuard();
+      document.addEventListener('pointerdown', armGuard, { once: true, passive: true });
+      document.addEventListener('touchstart', armGuard, { once: true, passive: true });
+      document.addEventListener('keydown', armGuard, { once: true });
+    }
   }
 });
 
@@ -2049,6 +2085,12 @@ window.addEventListener('popstate', (event) => {
   }
 
   const state = event.state;
+
+  // When pressing Back from Home with no prior external page, navigate to Google Search screen
+  if (state && state.page === 'exit-to-google') {
+    window.location.replace('https://www.google.com/');
+    return;
+  }
 
   // Close lightbox if navigating back from lightbox state
   if (lightbox && lightbox.classList.contains('active') && !(state && state.lightbox)) {
