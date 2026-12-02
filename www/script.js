@@ -131,23 +131,68 @@ document.getElementById('scrollTop')?.addEventListener('click', () => {
    5. SINGLE PAGE NAVIGATION LOGIC
    ============================================================ */
 let pageHistory = ['home'];
+let browserHistoryDepth = 0;
+let lightboxHistoryPushed = false;
+const basePageUrl = window.location.pathname + window.location.search;
+
+function isNativeCapacitorApp() {
+  if (!window.Capacitor) return false;
+  if (typeof window.Capacitor.isNativePlatform === 'function') {
+    return window.Capacitor.isNativePlatform();
+  }
+  return Boolean(window.Capacitor.platform && window.Capacitor.platform !== 'web');
+}
+
+function getActivePageId() {
+  return document.querySelector('.section-page.active')?.id || 'home';
+}
+
+function isValidSectionId(targetId) {
+  return Boolean(targetId && document.querySelector(`.section-page#${CSS.escape(targetId)}`));
+}
 
 function showPage(targetId, addToHistory = true) {
+  if (!isValidSectionId(targetId)) return;
+
+  const previousPageId = getActivePageId();
+
+  // Close lightbox silently if switching sections
+  if (lightbox && lightbox.classList.contains('active')) {
+    closeLightbox(true);
+  }
+
   const sections = document.querySelectorAll('.section-page');
   sections.forEach(sec => {
-    sec.classList.remove('active');
-    if (sec.id === targetId) sec.classList.add('active');
+    sec.classList.toggle('active', sec.id === targetId);
   });
 
   // Update active nav link
   const navLinks = document.querySelectorAll('.nav-link');
   navLinks.forEach(link => {
-    link.classList.remove('active');
-    if (link.getAttribute('data-target') === targetId) link.classList.add('active');
+    link.classList.toggle('active', link.getAttribute('data-target') === targetId);
   });
 
-  if (addToHistory && targetId !== pageHistory[pageHistory.length - 1]) {
-    pageHistory.push(targetId);
+  if (addToHistory) {
+    if (targetId === 'home') {
+      pageHistory = ['home'];
+      if (!isNativeCapacitorApp() && window.history && window.history.pushState && browserHistoryDepth > 0) {
+        const stepsBack = browserHistoryDepth;
+        browserHistoryDepth = 0;
+        window.history.go(-stepsBack);
+      }
+    } else if (targetId !== previousPageId) {
+      if (pageHistory[pageHistory.length - 1] !== targetId) {
+        pageHistory.push(targetId);
+      }
+      if (!isNativeCapacitorApp() && window.history && window.history.pushState) {
+        browserHistoryDepth += 1;
+        window.history.pushState(
+          { page: targetId, depth: browserHistoryDepth },
+          '',
+          `${basePageUrl}#${targetId}`
+        );
+      }
+    }
   }
 
   // Smooth scroll to top
@@ -578,8 +623,20 @@ function openLightbox(index) {
     }
   }
 
+  const wasActive = lightbox.classList.contains('active');
   lightbox.classList.add('active');
   document.body.style.overflow = 'hidden';
+
+  if (!wasActive && !isNativeCapacitorApp() && window.history && window.history.pushState && !lightboxHistoryPushed) {
+    browserHistoryDepth += 1;
+    lightboxHistoryPushed = true;
+    const activePage = getActivePageId();
+    window.history.pushState(
+      { page: activePage, depth: browserHistoryDepth, lightbox: true },
+      '',
+      activePage === 'home' ? basePageUrl : `${basePageUrl}#${activePage}`
+    );
+  }
 
   if (typeof gsap !== 'undefined') {
     const activeMedia = (type === 'video') ? lightboxVideo : lightboxImg;
@@ -603,7 +660,7 @@ function prevLightbox() {
   openLightbox(prevIdx);
 }
 
-function closeLightbox() {
+function closeLightbox(skipHistoryPop = false) {
   if (!lightbox) return;
   if (lightboxVideo) {
     lightboxVideo.pause();
@@ -614,6 +671,13 @@ function closeLightbox() {
   }
   lightbox.classList.remove('active');
   document.body.style.overflow = '';
+
+  if (skipHistoryPop !== true && lightboxHistoryPushed && !isNativeCapacitorApp() && window.history) {
+    lightboxHistoryPushed = false;
+    window.history.back();
+  } else {
+    lightboxHistoryPushed = false;
+  }
 }
 
 // Click on gallery item to launch lightbox
@@ -627,8 +691,8 @@ document.querySelectorAll('.gal-item').forEach(item => {
   });
 });
 
-lightboxClose?.addEventListener('click', closeLightbox);
-lightboxBackdrop?.addEventListener('click', closeLightbox);
+lightboxClose?.addEventListener('click', () => closeLightbox(false));
+lightboxBackdrop?.addEventListener('click', () => closeLightbox(false));
 lightboxPrev?.addEventListener('click', (e) => { e.stopPropagation(); prevLightbox(); });
 lightboxNext?.addEventListener('click', (e) => { e.stopPropagation(); nextLightbox(); });
 
@@ -1846,6 +1910,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Ensure nav scrolled state on load
   if (window.scrollY > 30) mainNav?.classList.add('scrolled');
+
+  // Initialize browser history state for standard mobile/desktop Back navigation
+  if (!isNativeCapacitorApp() && window.history && window.history.replaceState) {
+    const hashId = window.location.hash.replace(/^#/, '');
+    const initialPage = isValidSectionId(hashId) ? hashId : 'home';
+    browserHistoryDepth = 0;
+    window.history.replaceState({ page: initialPage, depth: 0 }, '', window.location.href);
+    if (initialPage !== 'home') {
+      showPage(initialPage, false);
+    }
+  }
 });
 
 /* ============================================================
@@ -1906,7 +1981,13 @@ function handleBackButton() {
     return;
   }
 
-  // 2. If user is on a subpage, navigate back in history
+  // 2. If gallery lightbox is open, close it first
+  if (lightbox && lightbox.classList.contains('active')) {
+    closeLightbox(true);
+    return;
+  }
+
+  // 3. If user is on a subpage, navigate back in history
   if (pageHistory.length > 1) {
     pageHistory.pop(); // remove current page
     const previousPage = pageHistory[pageHistory.length - 1] || 'home';
@@ -1914,7 +1995,7 @@ function handleBackButton() {
     return;
   }
 
-  // 3. If on home page, double tap within 2s to exit app
+  // 4. If on home page, double tap within 2s to exit native app
   const currentTime = Date.now();
   if (currentTime - lastBackPressTime < 2000) {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
@@ -1928,7 +2009,7 @@ function handleBackButton() {
 
 // Initialize Capacitor native plugins when ready
 document.addEventListener('DOMContentLoaded', () => {
-  if (window.Capacitor) {
+  if (isNativeCapacitorApp()) {
     const { App, StatusBar, SplashScreen } = window.Capacitor.Plugins || {};
 
     // Configure Status Bar
@@ -1957,7 +2038,40 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Also support popstate back if triggered
-window.addEventListener('popstate', () => {
-  handleBackButton();
+// Standard browser Back/Forward navigation handler (Chrome, Safari, etc.)
+window.addEventListener('popstate', (event) => {
+  if (isNativeCapacitorApp()) return;
+
+  // Close mobile nav drawer if open
+  if (navLinksEl && navLinksEl.classList.contains('open')) {
+    navLinksEl.classList.remove('open');
+    if (hamburger) hamburger.classList.remove('open');
+  }
+
+  const state = event.state;
+
+  // Close lightbox if navigating back from lightbox state
+  if (lightbox && lightbox.classList.contains('active') && !(state && state.lightbox)) {
+    closeLightbox(true);
+    if (state && typeof state.depth === 'number') {
+      browserHistoryDepth = state.depth;
+    }
+    return;
+  }
+
+  let targetPage = 'home';
+  if (state && isValidSectionId(state.page)) {
+    targetPage = state.page;
+    browserHistoryDepth = typeof state.depth === 'number' ? state.depth : (targetPage === 'home' ? 0 : 1);
+  } else {
+    const hashId = window.location.hash.replace(/^#/, '');
+    targetPage = isValidSectionId(hashId) ? hashId : 'home';
+    browserHistoryDepth = targetPage === 'home' ? 0 : 1;
+  }
+
+  pageHistory = targetPage === 'home' ? ['home'] : ['home', targetPage];
+
+  if (getActivePageId() !== targetPage) {
+    showPage(targetPage, false);
+  }
 });
