@@ -30,7 +30,12 @@ if (fs.existsSync(wwwDir)) {
 fs.mkdirSync(wwwDir, { recursive: true });
 
 // Copy or hard-link root files so edits stay synced
-const filesToCopy = ['index.html', 'style.css', 'script.js'];
+const filesToCopy = [
+  'index.html',
+  'style.css',
+  'script.js',
+  'google634a7c63c3842253.html'
+];
 filesToCopy.forEach((file) => {
   const srcPath = path.join(rootDir, file);
   const destPath = path.join(wwwDir, file);
