@@ -585,7 +585,7 @@ document.querySelectorAll('.gal-video-item').forEach(item => {
   if (!videoThumb) return;
 
   item.addEventListener('mouseenter', () => {
-    videoThumb.play().catch(() => {});
+    videoThumb.play().catch(() => { });
   });
 
   item.addEventListener('mouseleave', () => {
@@ -627,7 +627,7 @@ function openLightbox(index) {
       lightboxVideo.style.display = 'block';
       lightboxVideo.src = src;
       lightboxVideo.load();
-      lightboxVideo.play().catch(() => {});
+      lightboxVideo.play().catch(() => { });
     }
     if (lightboxBadge) {
       lightboxBadge.className = 'lightbox-chip video';
@@ -739,7 +739,7 @@ document.addEventListener('keydown', (e) => {
 /* ============================================================
    11. NEWSLETTER FORM
    ============================================================ */
-document.getElementById('newsletter-form')?.addEventListener('submit', function(e) {
+document.getElementById('newsletter-form')?.addEventListener('submit', function (e) {
   e.preventDefault();
   const emailInput = document.getElementById('email');
   const email = emailInput ? emailInput.value : '';
@@ -1064,7 +1064,7 @@ const translations = {
     info_address_val: "\"Durvankur Nivas\", Saraswati colony Near Chintamani Ganpati Mandir, Old Jalna, Jalna, Maharashtra, India",
     info_phone_lbl: "Phone",
     info_email_lbl: "Email",
-    info_hours_lbl: "Working Hours",
+    info_hours_lbl: "Inquiry Hours",
     info_hours_val: "Monday – Sunday: 6:00 AM – 9:00 PM",
 
     // Footer
@@ -1389,7 +1389,7 @@ const translations = {
     info_address_val: "\"दुर्वांकुर निवास\", सरस्वती कॉलनी, चिंतामणी गणपती मंदिरामागे, जुना जालना, जालना, महाराष्ट्र, भारत",
     info_phone_lbl: "दूरभाष",
     info_email_lbl: "ईमेल",
-    info_hours_lbl: "समय",
+    info_hours_lbl: "पूछताछ का समय",
     info_hours_val: "सोमवार – रविवार: प्रातः ६:०० से रात्रि ९:००",
 
     // Footer
@@ -1714,7 +1714,7 @@ const translations = {
     info_address_val: "\"दुर्वांकुर निवास\", सरस्वती कॉलनी, चिंतामणी गणपती मंदिरामागे, जुना जालना, जालना, महाराष्ट्र, भारत",
     info_phone_lbl: "दूरध्वनी",
     info_email_lbl: "ईमेल",
-    info_hours_lbl: "वेळ",
+    info_hours_lbl: "चौकशीची वेळ",
     info_hours_val: "सोमवार – रविवार: सकाळी ६:०० ते रात्री ९:००",
 
     // Footer
@@ -1794,7 +1794,7 @@ const deepPhraseMap = {
   "Address": { hi: "पता", mr: "पत्ता" },
   "Phone": { hi: "दूरभाष", mr: "दूरध्वनी" },
   "Email": { hi: "ईमेल", mr: "ईमेल" },
-  "Working Hours": { hi: "समय", mr: "वेळ" },
+  "Inquiry Hours": { hi: "पूछताछ का समय", mr: "चौकशीची वेळ" },
   "Press back again to exit": { hi: "ऐप से बाहर निकलने के लिए फिर से बैक दबाएं", mr: "अ‍ॅपमधून बाहेर पडण्यासाठी पुन्हा मागे दाबा" },
   "Back to top": { hi: "ऊपर जाएं", mr: "वर जा" }
 };
@@ -2061,7 +2061,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Hide Splash Screen once webview is ready
     if (SplashScreen) {
       setTimeout(() => {
-        try { SplashScreen.hide(); } catch (e) {}
+        try { SplashScreen.hide(); } catch (e) { }
       }, 1500);
     }
 

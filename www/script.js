@@ -1389,7 +1389,7 @@ const translations = {
     info_address_val: "\"दुर्वांकुर निवास\", सरस्वती कॉलनी, चिंतामणी गणपती मंदिरामागे, जुना जालना, जालना, महाराष्ट्र, भारत",
     info_phone_lbl: "दूरभाष",
     info_email_lbl: "ईमेल",
-    info_hours_lbl: "समय",
+    info_hours_lbl: "पूछताछ का समय",
     info_hours_val: "सोमवार – रविवार: प्रातः ६:०० से रात्रि ९:००",
 
     // Footer
@@ -1714,7 +1714,7 @@ const translations = {
     info_address_val: "\"दुर्वांकुर निवास\", सरस्वती कॉलनी, चिंतामणी गणपती मंदिरामागे, जुना जालना, जालना, महाराष्ट्र, भारत",
     info_phone_lbl: "दूरध्वनी",
     info_email_lbl: "ईमेल",
-    info_hours_lbl: "वेळ",
+    info_hours_lbl: "चौकशीची वेळ",
     info_hours_val: "सोमवार – रविवार: सकाळी ६:०० ते रात्री ९:००",
 
     // Footer
@@ -1794,7 +1794,7 @@ const deepPhraseMap = {
   "Address": { hi: "पता", mr: "पत्ता" },
   "Phone": { hi: "दूरभाष", mr: "दूरध्वनी" },
   "Email": { hi: "ईमेल", mr: "ईमेल" },
-  "Inquiry Hours": { hi: "समय", mr: "वेळ" },
+  "Inquiry Hours": { hi: "पूछताछ का समय", mr: "चौकशीची वेळ" },
   "Press back again to exit": { hi: "ऐप से बाहर निकलने के लिए फिर से बैक दबाएं", mr: "अ‍ॅपमधून बाहेर पडण्यासाठी पुन्हा मागे दाबा" },
   "Back to top": { hi: "ऊपर जाएं", mr: "वर जा" }
 };
