@@ -783,6 +783,8 @@ const translations = {
     call_now: "Call Now",
     chat_whatsapp: "WhatsApp",
     learn_more: "Learn More",
+    announcement_label: "Important Note · Announcement",
+    announcement_text: "Please inform us at least 2 days before your pooja so that we can arrange the required pooja materials and other necessary preparations.",
 
     // Hero Slides
     hero_badge_1: "Sacred Rituals",
@@ -1108,6 +1110,8 @@ const translations = {
     call_now: "कॉल करें",
     chat_whatsapp: "व्हाट्सएप",
     learn_more: "अधिक जानें",
+    announcement_label: "महत्वपूर्ण सूचना",
+    announcement_text: "कृपया अपनी पूजा से कम से कम २ दिन पहले हमें सूचित करें, ताकि हम आवश्यक पूजा सामग्री और अन्य सभी तैयारियां समय पर कर सकें।",
 
     // Hero Slides
     hero_badge_1: "पवित्र अनुष्ठान",
@@ -1433,6 +1437,8 @@ const translations = {
     call_now: "कॉल करा",
     chat_whatsapp: "व्हॉट्सॲप",
     learn_more: "अधिक माहिती",
+    announcement_label: "महत्त्वाची सूचना",
+    announcement_text: "कृपया आपल्या पूजेच्या किमान २ दिवस आधी आम्हाला कळवा, जेणेकरून आम्ही आवश्यक पूजा साहित्य आणि इतर सर्व पूर्वतयारी वेळेत करू शकू.",
 
     // Hero Slides
     hero_badge_1: "पवित्र विधी",
